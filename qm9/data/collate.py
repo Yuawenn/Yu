@@ -73,7 +73,14 @@ def collate_fn(batch):
 
     to_keep = (batch['charges'].sum(0) > 0)
 
-    batch = {key: drop_zeros(prop, to_keep) for key, prop in batch.items()}
+    # 只对多维字段用drop_zeros，一维字段直接保留
+    new_batch = {}
+    for key, prop in batch.items():
+        if hasattr(prop, 'ndim') and prop.ndim > 1 and prop.shape[1] == to_keep.shape[0]:
+            new_batch[key] = drop_zeros(prop, to_keep)
+        else:
+            new_batch[key] = prop
+    batch = new_batch
 
     atom_mask = batch['charges'] > 0
     batch['atom_mask'] = atom_mask
@@ -89,5 +96,9 @@ def collate_fn(batch):
     #edge_mask = atom_mask.unsqueeze(1) * atom_mask.unsqueeze(2)
     batch['edge_mask'] = edge_mask.view(batch_size * n_nodes * n_nodes, 1)
 
+    if 'E' in batch and batch['E'].ndim == 2 and batch['E'].shape[1] == 1:
+        batch['E'] = batch['E'].reshape(-1)
+    if 'num_atoms' in batch and batch['num_atoms'].ndim == 2 and batch['num_atoms'].shape[1] == 1:
+        batch['num_atoms'] = batch['num_atoms'].reshape(-1)
 
     return batch

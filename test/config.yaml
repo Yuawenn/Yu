@@ -1,0 +1,19 @@
+dataset:
+  path: ./data/water.xyz   # ← 你的多帧xyz文件路径
+  file_ext: .xyz
+  batch_size: 4
+
+model:
+  in_node_nf: 1
+  hidden_nf: 128
+  out_node_nf: 1
+  in_edge_nf: 1
+  n_layers: 4
+
+train:
+  epochs: 200
+  lr: 0.0001
+  weight_decay: 0.00001
+  batch_size: 16
+  device: cuda
+  loss_force_weight: 10
