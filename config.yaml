@@ -1,0 +1,62 @@
+# MGNN 训练配置文件
+model:
+  dim: 128
+  n_layers: 4
+  max_z: 100
+  cutoff: 5.0
+  num_spherical: 7
+  num_radial: 6
+  envelope_exponent: 5
+  num_before_skip: 1
+  num_after_skip: 2
+  num_output_layers: 3
+
+dataset:
+  path: "water_data.xyz"  # 数据文件路径
+  batch_size: 32
+  num_workers: 4
+  max_frames: null  # 限制加载的帧数，null表示全部加载
+
+training:
+  epochs: 100
+  val_split: 0.1
+  seed: 42
+  log_interval: 10
+  save_interval: 10
+  early_stopping_patience: 20
+  warmup_epochs: 5
+
+optimizer:
+  type: "Adam"  # Adam 或 AdamW
+  lr: 0.001
+  weight_decay: 0.0
+
+scheduler:
+  factor: 0.5
+  patience: 10
+  min_lr: 1.0e-6
+
+loss:
+  energy_weight: 1.0
+  force_weight: 1.0
+  type: "MSE"  # MSE, MAE, 或 Huber
+  huber_delta: 1.0
+
+normalization:
+  apply: true
+  mean: null  # 自动计算
+  std: null   # 自动计算
+
+# 原子基准能量配置 (eV)
+atomic_reference_energies:
+  enabled: true
+  # 常见元素的基准能量 (可根据需要调整)
+  energies:
+    1: -13.6    # H  氢
+    6: -1029.0  # C  碳
+    7: -1485.0  # N  氮  
+    8: -2042.0  # O  氧
+    16: -3977.0 # S  硫
+    17: -4601.0 # Cl 氯
+  # 如果某个原子类型不在上述列表中，使用默认值
+  default_energy: 0.0
